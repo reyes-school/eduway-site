@@ -186,6 +186,8 @@ def head(T, title, desc, canon, alts, ld, og_img):
 <link rel="stylesheet" href="{CSS_URL}">
 <link rel="stylesheet" href="{SHF_CSS}">
 <link rel="alternate" type="text/plain" title="LLM summary" href="/llms.txt">
+<script defer src="/_vercel/insights/script.js"></script>
+<script defer src="/_vercel/speed-insights/script.js"></script>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False, separators=(",", ":"))}</script>
 </head>
 <body>
