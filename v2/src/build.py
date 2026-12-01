@@ -20,6 +20,8 @@ TELEGRAM = ""                         # e.g. "eduway_uz" (without @)
 EMAIL = ""                            # e.g. "info@eduway.uz" (also receives demo form via mailto)
 INSTAGRAM = ""                        # full URL, optional
 ADDRESS = {"uz": "Oʻzbekiston", "ru": "Узбекистан", "en": "Uzbekistan"}
+GOOGLE_VERIFY = ""                    # Search Console → HTML tag → content="..." value
+YANDEX_VERIFY = ""                    # Yandex Webmaster → Meta tag → content="..." value
 TODAY = datetime.date.today().isoformat()
 # ─────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -161,7 +163,7 @@ def head(T, title, desc, canon, alts, ld, og_img):
 <link rel="canonical" href="{canon}">
 {alt_links}
 <meta name="theme-color" content="#0B2A55">
-<meta name="author" content="EduWay">
+<meta name="author" content="EduWay">{f'\n<meta name="google-site-verification" content="{e(GOOGLE_VERIFY)}">' if GOOGLE_VERIFY else ''}{f'\n<meta name="yandex-verification" content="{e(YANDEX_VERIFY)}">' if YANDEX_VERIFY else ''}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="EduWay">
 <meta property="og:title" content="{e(title)}">
