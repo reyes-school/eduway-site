@@ -13,7 +13,7 @@ import shelf
 from content_pages import P as PG, PANEL_IDS, SHOTS, SEG_PANELS, SEG_SHOTS, CAPS
 
 # ───────────────────────── CONFIG (placeholders — replace before launch) ─────────────────────────
-SITE = "https://eduway-v2.vercel.app"  # production domain, no trailing slash (change when a custom domain is added)
+SITE = "https://eduwayapp.uz"  # production domain, no trailing slash (change when a custom domain is added)
 PHONE = "+998 77 007 76 56"          # shown on the site
 PHONE_TEL = "+998770077656"
 TELEGRAM = ""                         # e.g. "eduway_uz" (without @)
