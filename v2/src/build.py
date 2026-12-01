@@ -9,7 +9,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from content_uz import T as UZ
 from content_ru import T as RU
 from content_en import T as EN
-import shelf
 from content_pages import P as PG, PANEL_IDS, SHOTS, SEG_PANELS, SEG_SHOTS, CAPS
 
 # ───────────────────────── CONFIG (placeholders — replace before launch) ─────────────────────────
@@ -143,9 +142,6 @@ def _ver(rel):
     return rel
 CSS_URL = _ver("/assets/css/site.css")
 JS_URL = _ver("/assets/js/site.js")
-SHF_CSS = _ver("/assets/css/shelf.css")
-SHF_JS = _ver("/assets/js/shelf.js")
-SHF_LOGO = '<img src="/assets/img/eduway-logo.png" alt="EduWay" width="113" height="32">'
 
 def head(T, title, desc, canon, alts, ld, og_img):
     L = T["lang"]
@@ -186,7 +182,6 @@ def head(T, title, desc, canon, alts, ld, og_img):
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 {'<link rel="preload" href="/assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>' if L == "ru" else ''}
 <link rel="stylesheet" href="{CSS_URL}">
-<link rel="stylesheet" href="{SHF_CSS}">
 <link rel="alternate" type="text/plain" title="LLM summary" href="/llms.txt">
 <script defer src="/_vercel/insights/script.js"></script>
 <script defer src="/_vercel/speed-insights/script.js"></script>
@@ -249,7 +244,6 @@ def footer(T, form_here=False):
 </footer>
 <a class="mcta" href="{"" if form_here else PREFIX[L]}#{CONTACT_ID[L]}">{e(T["mobile_cta"])}</a>
 <script src="{JS_URL}" defer></script>
-<script src="{SHF_JS}" defer></script>
 </body>
 </html>
 '''
@@ -332,7 +326,20 @@ def home(T):
     slots = "".join(f'<div class="plogo slot"><span>{e(T["partner_slot"])}</span></div>' for _ in range(3))
     faq = "".join(f'<details class="rv"{" open" if i == 0 else ""}><summary><h3>{e(q)}</h3></summary><p>{e(a)}</p></details>' for i, (q, a) in enumerate(T["faq"]))
     out += f'''<main id="main">
-{shelf.hero(T, "#" + CID, "#" + I[0], SHF_LOGO, {r: purl(L, r, rel=True) for r in PANEL_IDS}, PG[L]["panel_more"])}
+<section class="hero" aria-labelledby="h1">
+<div class="wrap">
+<p class="kicker">{e(T["hero_eyebrow"])}</p>
+<h1 id="h1">{T["hero_h1"]}</h1>
+<p class="sub">{e(T["hero_lead"])}</p>
+<div class="cta-row center"><a class="btn btn-primary btn-lg" href="#{CID}">{e(T["mobile_cta"])}</a><a class="link-more" href="#{I[1]}">{e(T["hero_cta2"])} ›</a></div>
+<ul class="notes">{notes}</ul>
+</div>
+<div class="stage">
+<div class="browser"><div class="bar"><i></i><i></i><i></i></div><img src="/assets/img/ew-dashboard.webp" alt="{e(T["shots_web"][0])}" width="1440" height="900" fetchpriority="high" decoding="async"></div>
+{phone("ew-parent", T["alt_parent_green"], "p1", True)}
+{phone("ew-parent-violet", T["alt_parent_violet"], "p2", True)}
+</div>
+</section>
 
 <section class="answer-sec" aria-labelledby="answer-q">
 <div class="wrap">
