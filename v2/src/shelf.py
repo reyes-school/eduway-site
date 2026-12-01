@@ -167,16 +167,16 @@ def sprite(L):
     return f'<svg class="shf-sprite" aria-hidden="true" focusable="false" width="0" height="0">{defs}{syms}</svg>'
 
 
-def data(L):
-    s = S[L]
+def data(L, urls=None):
+    s = S[L]; urls = urls or {}
     return {
         "open": s["open"], "role": s["role"], "of": s["of"], "items": s["items"],
         "roles": [{"id": r, "g": GROUPS[r], "name": s["roles"][r][0], "sub": s["roles"][r][1],
-                   "sum": s["roles"][r][2], "list": s["roles"][r][3]} for r in ROLE_IDS],
+                   "sum": s["roles"][r][2], "list": s["roles"][r][3], "url": urls.get(r, "")} for r in ROLE_IDS],
     }
 
 
-def hero(T, cta_href, more_href, logo_html):
+def hero(T, cta_href, more_href, logo_html, urls=None, page_label=""):
     L = T["lang"]; s = S[L]
     tabs = "".join(f'<button type="button" class="shf-tab lbl" data-g="{g}">{e(n)}</button>' for g, n in s["tabs"])
     seo = "".join(f'<li><b>{e(s["roles"][r][0])}</b> ({e(s["roles"][r][1])}): {e(s["roles"][r][2])}</li>' for r in ROLE_IDS)
@@ -202,7 +202,7 @@ def hero(T, cta_href, more_href, logo_html):
 <div class="shf-ctas"><a class="btn btn-primary" href="{cta_href}">{e(T["mobile_cta"])}</a><a class="shf-more lbl box" href="{more_href}">{e(s["cta2"])} ›</a></div>
 <span class="lbl shf-plat">{s["platforms"]}</span></div>
 <ul class="sr">{seo}</ul>
-<script type="application/json" id="shf-data">{json.dumps(data(L), ensure_ascii=False)}</script>
+<script type="application/json" id="shf-data">{json.dumps(data(L, urls), ensure_ascii=False)}</script>
 </section>
 <div class="shf-detail" role="dialog" aria-modal="true" aria-labelledby="shf-dt" tabindex="-1">
 <div class="shf-dtop"><button type="button" class="shf-close lbl box">{e(s["close"])}</button><div class="shf-dlogo">{logo_html}</div></div>
@@ -214,7 +214,7 @@ def hero(T, cta_href, more_href, logo_html):
 <div class="shf-m"><p class="shf-dsum"></p></div>
 <ul class="shf-dlist"></ul>
 <div class="shf-m"><p class="shf-dcred">{e(s["credit"])}</p></div>
-<div class="shf-m"><a class="shf-dbtn lbl box" href="{cta_href}">{e(s["cta"])}</a></div>
+<div class="shf-m shf-dbtns"><a class="shf-dbtn lbl box" href="{cta_href}">{e(s["cta"])}</a><a class="shf-dpage lbl box" href="#">{e(page_label)} ›</a></div>
 </div>
 <div class="shf-poster"><svg viewBox="0 0 474 900" aria-hidden="true"><defs><mask id="shf-ink" maskUnits="userSpaceOnUse" x="-200" y="-200" width="874" height="1300"><g filter="url(#shf-inkf)">
 <circle cx="150" cy="330" r="0" fill="#fff"/><circle cx="340" cy="600" r="0" fill="#fff"/><circle cx="250" cy="120" r="0" fill="#fff"/><circle cx="90" cy="760" r="0" fill="#fff"/><circle cx="400" cy="250" r="0" fill="#fff"/><circle cx="260" cy="860" r="0" fill="#fff"/><circle cx="230" cy="470" r="0" fill="#fff"/>

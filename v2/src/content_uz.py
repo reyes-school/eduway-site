@@ -1,6 +1,6 @@
 T = {
 "lang": "uz", "locale": "uz_UZ", "name": "Oʻzbekcha", "short": "UZ",
-"meta_title": "EduWay — maktabingiz brendidagi maktab boshqaruv platformasi",
+"meta_title": "EduWay — xususiy maktab va bogʻcha uchun boshqaruv tizimi, oʻz brendingizda",
 "meta_desc": "EduWay — maktablar uchun yagona raqamli platforma: davomat, baho, uy vazifasi, moliya, PDF hisobotlar va ota-onalar ilovasi. Har bir maktab uchun oʻz logotipi, ranglari va iOS/Android ilovasi bilan.",
 "skip": "Asosiy mazmunga oʻtish",
 "nav": [("#imkoniyatlar","Imkoniyatlar"),("#rollar","Rollar"),("#brend","Oʻz brendingiz"),("#steam-plaza","Steam Plaza"),("#narxlar","Narxlar"),("#savollar","Savollar"),("#hamkorlar","Hamkorlar")],

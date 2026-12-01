@@ -116,3 +116,5 @@
   .shf-dsum{font-size:16px}
 }
 .mcta.shf-hide{transform:translateY(140%);opacity:0;pointer-events:none}
+
+.shf-dbtns{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}.shf-dbtns .box{height:44px;padding:0 20px;margin-top:0}.shf-dpage[hidden]{display:none}

@@ -1,6 +1,6 @@
 T = {
 "lang": "en", "locale": "en_US", "name": "English", "short": "EN",
-"meta_title": "EduWay — white-label school management platform under your school's brand",
+"meta_title": "EduWay — management system for private schools and kindergartens, in your own brand",
 "meta_desc": "EduWay is an all-in-one school management platform: attendance, grades, homework, finance, PDF reports and a parent app. Every school gets its own logo, colors and iOS/Android app.",
 "skip": "Skip to content",
 "nav": [("#features","Features"),("#roles","Roles"),("#brand","Your brand"),("#steam-plaza","Steam Plaza"),("#pricing","Pricing"),("#faq","FAQ"),("#partners","Partners")],

@@ -10,6 +10,7 @@ from content_uz import T as UZ
 from content_ru import T as RU
 from content_en import T as EN
 import shelf
+from content_pages import P as PG, PANEL_IDS, SHOTS, SEG_PANELS, SEG_SHOTS, CAPS
 
 # ───────────────────────── CONFIG (placeholders — replace before launch) ─────────────────────────
 SITE = "https://eduway-v2.vercel.app"  # production domain, no trailing slash (change when a custom domain is added)
@@ -105,7 +106,7 @@ def home_ld(T):
       {"@type": "SoftwareApplication", "@id": SITE + "/#software", "name": "EduWay", "applicationCategory": "EducationalApplication",
        "applicationSubCategory": "School management system", "operatingSystem": "iOS, Android, Web",
        "description": T["answer_a"], "inLanguage": ["uz", "ru"], "publisher": {"@id": SITE + "/#org"},
-       "featureList": [f[1] for f in T["feats"]], "screenshot": [SITE + "/assets/img/app-parent-green.webp", SITE + "/assets/img/web-dashboard.webp"]},
+       "featureList": [f[1] for f in T["feats"]], "screenshot": [SITE + "/assets/img/ew-parent.webp", SITE + "/assets/img/ew-dashboard.webp"]},
       {"@type": "Product", "@id": SITE + "/#product", "name": "EduWay — white-label school platform", "brand": {"@type": "Brand", "name": "EduWay"},
        "description": T["brand_lead"], "image": SITE + "/assets/img/og-" + L + ".png", "category": "School management software"},
       {"@type": "Service", "@id": u + "#launch", "name": T["launch_h2"], "serviceType": "White-label school platform setup",
@@ -191,13 +192,20 @@ def head(T, title, desc, canon, alts, ld, og_img):
 <a class="skip" href="#main">{e(T["skip"])}</a>
 '''
 
-def header(T, alts, on_home=True):
+def nav_items(T, base):
+    L = T["lang"]; G = PG[L]
+    items = [(surl(L, "kg", rel=True), G["nav_kg"]), (surl(L, "school", rel=True), G["nav_school"]), (pidx(L, rel=True), G["nav_panels"])]
+    items += [(base + T["nav"][i][0], T["nav"][i][1]) for i in (2, 4, 5)]
+    return items
+
+def header(T, alts, on_home=True, form_here=False):
     L = T["lang"]; P = PREFIX[L]
     base = "" if on_home else P
-    links = "".join(f'<a href="{base}{T["nav"][i][0]}">{e(T["nav"][i][1])}</a>' for i in (0, 1, 2, 6, 4, 5))
-    mlinks = "".join(f'<li><a href="{base}{T["nav"][i][0]}">{e(T["nav"][i][1])}</a></li>' for i in (0, 1, 2, 6, 4, 5))
+    items = nav_items(T, base)
+    links = "".join(f'<a href="{h}">{e(n)}</a>' for h, n in items)
+    mlinks = "".join(f'<li><a href="{h}">{e(n)}</a></li>' for h, n in items)
     langs = "".join(f'<a href="{alts[X["lang"]].replace(SITE, "")}" hreflang="{X["lang"]}" lang="{X["lang"]}"{" aria-current=\"true\"" if X is T else ""} title="{X["name"]}">{X["short"]}</a>' for X in LANGS)
-    cta = f'{base}#{CONTACT_ID[L]}'
+    cta = f'#{CONTACT_ID[L]}' if form_here else f'{base}#{CONTACT_ID[L]}'
     return f'''<div class="ann"><a href="{cta}">{e(T["ann"])} <span>{e(T["ann_link"])} ›</span></a></div>
 <header class="hdr">
 <div class="pill">
@@ -216,23 +224,26 @@ def header(T, alts, on_home=True):
 </div>
 '''
 
-def footer(T):
-    L = T["lang"]; P = PREFIX[L]
+def footer(T, form_here=False):
+    L = T["lang"]; P = PREFIX[L]; G = PG[L]
     nav = "".join(f'<li><a href="{P}{a}">{e(n)}</a></li>' for a, n in T["nav"][:3])
+    nav += "".join(f'<li><a href="{h}">{e(n)}</a></li>' for h, n in nav_items(T, P)[:3])
+    pnl = "".join(f'<li><a href="{purl(L, r, rel=True)}">{e(G["panels"][r]["name"])}</a></li>' for r in PANEL_IDS)
     comp = f'<li><a href="{P}{CASE_SLUG}">{e(T["ftr_case"])}</a></li>' + "".join(f'<li><a href="{P}{a}">{e(n)}</a></li>' for a, n in T["nav"][4:])
     langs = "".join(f'<li><a href="{PREFIX[X["lang"]]}" hreflang="{X["lang"]}" lang="{X["lang"]}">{X["name"]}</a></li>' for X in LANGS)
     return f'''<footer class="ftr">
 <div class="wrap">
-<div class="cols">
+<div class="cols c5">
 <div><img src="/assets/img/eduway-logo.png" alt="EduWay" width="113" height="32" loading="lazy"><p>{e(T["ftr_about"])}</p></div>
 <div><h3>{e(T["ftr_product"])}</h3><ul>{nav}</ul></div>
+<div><h3>{e(G["nav_panels"])}</h3><ul>{pnl}</ul></div>
 <div><h3>{e(T["ftr_company"])}</h3><ul>{comp}</ul></div>
 <div><h3>{e(T["ftr_contact"])}</h3><ul class="cinfo">{contact_items(T)}</ul><ul class="flangs">{langs}</ul></div>
 </div>
 <div class="bottom"><span>© <span id="year">{datetime.date.today().year}</span> EduWay. {e(T["ftr_rights"])}</span></div>
 </div>
 </footer>
-<a class="mcta" href="{PREFIX[L]}#{CONTACT_ID[L]}">{e(T["mobile_cta"])}</a>
+<a class="mcta" href="{"" if form_here else PREFIX[L]}#{CONTACT_ID[L]}">{e(T["mobile_cta"])}</a>
 <script src="{JS_URL}" defer></script>
 <script src="{SHF_JS}" defer></script>
 </body>
@@ -281,18 +292,22 @@ def home(T):
     L = T["lang"]; I = ids(T); CID = CONTACT_ID[L]
     alts = {X["lang"]: url(X) for X in LANGS}
     out = head(T, T["meta_title"], T["meta_desc"], url(T), alts, home_ld(T), f"{SITE}/assets/img/og-{L}.png")
-    out += header(T, alts)
+    out += header(T, alts, form_here=True)
     notes = "".join(f'<li>{ic("tick")}{e(c)}</li>' for c in T["hero_note"])
     stats = "".join(f'<div class="stat"><b>{e(n)}</b><span>{e(l)}</span></div>' for n, l in T["stats"])
     values = "".join(f'<article class="val rv"><span class="vnum">0{i+1}</span><h3>{e(a)}</h3><p>{e(b)}</p></article>' for i, (a, b) in enumerate(T["values"]))
     tabs = "".join(f'<button role="tab" id="tab-{r[0]}" aria-controls="panel-{r[0]}" aria-selected="{"true" if i == 0 else "false"}" tabindex="{0 if i == 0 else -1}">{e(r[1])}</button>' for i, r in enumerate(T["roles"]))
     panels = ""
+    ROLE_PG = {"owner": "admin"}
+    EW = {"app-parent-green": "ew-parent", "app-teacher": "ew-teacher", "web-reports": "ew-reports"}
     for i, (rid, name, title, items, img, alt) in enumerate(T["roles"]):
         wide = img.startswith("web")
+        pid = ROLE_PG.get(rid, rid)
+        img = "ew-manager" if pid == "manager" else EW.get(img, "ew-dashboard" if wide else img)
         w, h = (1440, 900) if wide else (600, 1298)
         lis = "".join(f'<li>{ic("tick")}<span>{e(x)}</span></li>' for x in items)
         panels += f'''<div class="panel" role="tabpanel" id="panel-{rid}" aria-labelledby="tab-{rid}"{"" if i == 0 else " hidden"}>
-<div><h3>{e(title)}</h3><ul class="ticks">{lis}</ul></div>
+<div><h3>{e(title)}</h3><ul class="ticks">{lis}</ul><a class="link-more" href="{purl(L, pid, rel=True)}">{e(PG[L]["panel_more"])} ›</a></div>
 <div class="shot{" wide" if wide else ""}"><img src="/assets/img/{img}.webp" alt="{e(alt)}" width="{w}" height="{h}" loading="lazy" decoding="async"></div>
 </div>'''
     bitems = "".join(f'<li>{ic("circle-check")}<div><b>{e(a)}</b> {e(b)}</div></li>' for a, b in T["brand_items"])
@@ -302,8 +317,8 @@ def home(T):
     f = T["feats"]
     small = "".join(f'<article class="tile rv"><div class="ico">{ic(k)}</div><h3>{e(a)}</h3><p>{e(b)}</p></article>' for i, (k, a, b) in enumerate(f) if i not in (1, 3))
     small += "".join(f'<article class="tile num-tile rv"><b>{e(n)}</b><p>{e(l)}</p></article>' for n, l in T["stats"][1:3])
-    bento = f'''<article class="tile big rv"><div><div class="ico">{ic(f[1][0])}</div><h3>{e(f[1][1])}</h3><p>{e(f[1][2])}</p></div><div class="tile-img phone-crop"><img src="/assets/img/app-teacher.webp" alt="{e(T["roles"][1][5])}" width="600" height="1298" loading="lazy" decoding="async"></div></article>
-<article class="tile big dark rv"><div><div class="ico">{ic(f[3][0])}</div><h3>{e(f[3][1])}</h3><p>{e(f[3][2])}</p></div><div class="tile-img"><img src="/assets/img/web-reports.webp" alt="{e(T["shots_web"][1])}" width="1440" height="900" loading="lazy" decoding="async"></div></article>
+    bento = f'''<article class="tile big rv"><div><div class="ico">{ic(f[1][0])}</div><h3>{e(f[1][1])}</h3><p>{e(f[1][2])}</p></div><div class="tile-img phone-crop"><img src="/assets/img/ew-teacher.webp" alt="{e(T["roles"][1][5])}" width="600" height="1298" loading="lazy" decoding="async"></div></article>
+<article class="tile big dark rv"><div><div class="ico">{ic(f[3][0])}</div><h3>{e(f[3][1])}</h3><p>{e(f[3][2])}</p></div><div class="tile-img"><img src="/assets/img/ew-reports.webp" alt="{e(T["shots_web"][1])}" width="1440" height="900" loading="lazy" decoding="async"></div></article>
 {small}'''
     cmp_b = "".join(f'<li>{ic("x")}<span>{e(a)}</span></li>' for a, _ in T["compare"])
     cmp_a = "".join(f'<li>{ic("tick")}<span>{e(b)}</span></li>' for _, b in T["compare"])
@@ -313,7 +328,7 @@ def home(T):
     slots = "".join(f'<div class="plogo slot"><span>{e(T["partner_slot"])}</span></div>' for _ in range(3))
     faq = "".join(f'<details class="rv"{" open" if i == 0 else ""}><summary><h3>{e(q)}</h3></summary><p>{e(a)}</p></details>' for i, (q, a) in enumerate(T["faq"]))
     out += f'''<main id="main">
-{shelf.hero(T, "#" + CID, "#" + I[0], SHF_LOGO)}
+{shelf.hero(T, "#" + CID, "#" + I[0], SHF_LOGO, {r: purl(L, r, rel=True) for r in PANEL_IDS}, PG[L]["panel_more"])}
 
 <section class="answer-sec" aria-labelledby="answer-q">
 <div class="wrap">
@@ -431,7 +446,7 @@ def home(T):
 {lead_section(T)}
 </main>
 '''
-    out += footer(T)
+    out += footer(T, form_here=True)
     return out
 
 def case(T):
@@ -490,14 +505,179 @@ def notfound():
 </div></section></main>'''
     return o + footer(T)
 
+# ───────────────────────── dedicated pages: segments + panels ─────────────────────────
+def _rel(L, path):
+    return PREFIX[L] + path
+def surl(L, seg, rel=False):
+    p = _rel(L, PG[L]["seg_slug"][seg] + "/"); return p if rel else SITE + p
+def pidx(L, rel=False):
+    p = _rel(L, PG[L]["panels_slug"] + "/"); return p if rel else SITE + p
+def purl(L, rid, rel=False):
+    p = _rel(L, PG[L]["panels_slug"] + "/" + PG[L]["slug"][rid] + "/"); return p if rel else SITE + p
+
+def crumbs(L, items):
+    lis = "".join((f'<li><a href="{h}">{e(n)}</a></li>' if h else f'<li aria-current="page">{e(n)}</li>') for h, n in items)
+    return f'<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><ol>{lis}</ol></nav></div>'
+
+def page_ld(T, u, title, desc, items, faq=None, extra=None):
+    L = T["lang"]
+    g = [org_ld(),
+         {"@type": "WebPage", "@id": u + "#webpage", "url": u, "name": title, "description": desc, "inLanguage": L,
+          "isPartOf": {"@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": "EduWay"},
+          "dateModified": TODAY,
+          "speakable": {"@type": "SpeakableSpecification", "cssSelector": [".pg-hero h1", ".pg-hero .lead"]}},
+         {"@type": "BreadcrumbList", "itemListElement": [
+             {"@type": "ListItem", "position": k + 1, "name": n, "item": (SITE + h) if h else u} for k, (h, n) in enumerate(items)]}]
+    if faq:
+        g.append({"@type": "FAQPage", "@id": u + "#faq", "inLanguage": L,
+                  "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]})
+    if extra: g += extra
+    return {"@context": "https://schema.org", "@graph": g}
+
+def shot(img, kind, cap, eager=False):
+    w, h = (1440, 900) if kind == "web" else (600, 1298)
+    load = 'fetchpriority="high"' if eager else 'loading="lazy"'
+    return f'<figure class="pg-shot {kind}"><img src="/assets/img/{img}.webp" alt="{e(cap)}" width="{w}" height="{h}" {load} decoding="async"><figcaption>{e(cap)}</figcaption></figure>'
+
+def faq_block(G, faq, hid="faq-h"):
+    items = "".join(f'<details class="rv"{" open" if i == 0 else ""}><summary><h3>{e(q)}</h3></summary><p>{e(a)}</p></details>' for i, (q, a) in enumerate(faq))
+    return (f'<section id="faq" aria-labelledby="{hid}"><div class="wrap">'
+            f'<div class="head center"><h2 id="{hid}">{e(G["faq_h"])}</h2></div>'
+            f'<div class="faq">{items}</div></div></section>')
+
+def panel_cards(L, ids, cur=None):
+    G = PG[L]; out = ""
+    for r in ids:
+        if r == cur: continue
+        pn = G["panels"][r]; img, kind = SHOTS[r][0]
+        w, h = (1440, 900) if kind == "web" else (600, 1298)
+        out += (f'<a class="pcard rv" href="{purl(L, r, rel=True)}"><div class="pcard-img {kind}"><img src="/assets/img/{img}.webp" alt="{e(CAPS[L][img])}" width="{w}" height="{h}" loading="lazy" decoding="async"></div>'
+                f'<div class="pcard-t"><b>{e(pn["name"])}</b><span>{e(pn["who"])}</span><em>{e(G["open_page"])} ›</em></div></a>')
+    return out
+
+def panel_page(T, rid):
+    L = T["lang"]; G = PG[L]; pn = G["panels"][rid]; u = purl(L, rid)
+    alts = {X["lang"]: purl(X["lang"], rid) for X in LANGS}
+    items = [(PREFIX[L], G["home"]), (pidx(L, rel=True), G["nav_panels"]), (None, pn["name"])]
+    shots = SHOTS[rid]
+    app = {"@type": "SoftwareApplication", "name": "EduWay — " + pn["name"], "applicationCategory": "EducationalApplication",
+           "operatingSystem": "iOS, Android, Web", "featureList": [a for a, _ in pn["feats"]], "publisher": {"@id": SITE + "/#org"},
+           "screenshot": [SITE + f"/assets/img/{i}.webp" for i, _ in shots]}
+    out = head(T, pn["title"], pn["desc"], u, alts, page_ld(T, u, pn["title"], pn["desc"], items, pn["faq"], [app]), f"{SITE}/assets/img/og-{L}.png")
+    out += header(T, alts, on_home=False, form_here=True)
+    feats = "".join(f'<article class="tile rv"><span class="vnum">0{k+1}</span><h3>{e(a)}</h3><p>{e(b)}</p></article>' for k, (a, b) in enumerate(pn["feats"]))
+    flow = "".join(f'<li class="rv"><span class="when">{e(w)}</span><p>{e(d)}</p></li>' for w, d in pn["flow"])
+    first, rest = shots[0], shots[1:]
+    gal = "".join(shot(i, k, CAPS[L][i]) for i, k in rest)
+    out += f"""<main id="main">
+{crumbs(L, items)}
+<section class="pg-hero"><div class="wrap pg-grid {first[1]}">
+<div class="pg-txt">
+<p class="kicker">{e(G["nav_panels"])} · {e(pn["name"])}</p>
+<h1>{e(pn["h1"])}</h1>
+<p class="lead">{e(pn["lead"])}</p>
+<dl class="pg-meta"><div><dt>{e(G["who_h"])}</dt><dd>{e(pn["who"])}</dd></div><div><dt>{e(G["device_h"])}</dt><dd>{e(pn["device"])}</dd></div></dl>
+<div class="cta-row"><a class="btn btn-primary btn-lg" href="#{CONTACT_ID[L]}">{e(T["mobile_cta"])}</a><a class="link-more" href="#feats">{e(G["feats_h"])} ›</a></div>
+</div>
+{shot(first[0], first[1], CAPS[L][first[0]], eager=True)}
+</div></section>
+<section class="gray" id="feats" aria-labelledby="feats-h"><div class="wrap">
+<div class="head center"><h2 id="feats-h">{e(G["feats_h"])}</h2></div>
+<div class="pg-feats">{feats}</div></div></section>
+<section aria-labelledby="flow-h"><div class="wrap">
+<div class="head center"><h2 id="flow-h">{e(G["flow_h"])}</h2></div>
+<ol class="steps pg-flow">{flow}</ol></div></section>
+<section class="gray" aria-labelledby="shots-h"><div class="wrap">
+<div class="head center"><h2 id="shots-h">{e(G["shots_h"])}</h2><p class="sub">{e(G["shot_note"])}</p></div>
+<div class="pg-gal">{gal}</div></div></section>
+{faq_block(G, pn["faq"])}
+<section class="gray" aria-labelledby="other-h"><div class="wrap">
+<div class="head center"><h2 id="other-h">{e(G["other_h"])}</h2></div>
+<div class="pcards">{panel_cards(L, PANEL_IDS, rid)}</div></div></section>
+{lead_section(T)}
+</main>
+"""
+    return out + footer(T, form_here=True)
+
+def panels_index(T):
+    L = T["lang"]; G = PG[L]; u = pidx(L)
+    alts = {X["lang"]: pidx(X["lang"]) for X in LANGS}
+    items = [(PREFIX[L], G["home"]), (None, G["nav_panels"])]
+    lst = {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": k + 1, "name": G["panels"][r]["name"], "url": purl(L, r)} for k, r in enumerate(PANEL_IDS)]}
+    out = head(T, G["panels_title"], G["panels_desc"], u, alts, page_ld(T, u, G["panels_title"], G["panels_desc"], items, None, [lst]), f"{SITE}/assets/img/og-{L}.png")
+    out += header(T, alts, on_home=False, form_here=True)
+    out += f"""<main id="main">
+{crumbs(L, items)}
+<section class="pg-hero"><div class="wrap head center">
+<p class="kicker">EduWay</p><h1>{e(G["panels_h1"])}</h1><p class="lead">{e(G["panels_lead"])}</p>
+</div>
+<div class="wrap"><div class="pcards">{panel_cards(L, PANEL_IDS)}</div></div></section>
+{lead_section(T)}
+</main>
+"""
+    return out + footer(T, form_here=True)
+
+def segment_page(T, seg):
+    L = T["lang"]; G = PG[L]; S = G["segments"][seg]; u = surl(L, seg)
+    alts = {X["lang"]: surl(X["lang"], seg) for X in LANGS}
+    items = [(PREFIX[L], G["home"]), (None, G["nav_kg"] if seg == "kg" else G["nav_school"])]
+    svc = {"@type": "Service", "@id": u + "#service", "name": S["h1"], "description": S["desc"], "provider": {"@id": SITE + "/#org"},
+           "areaServed": {"@type": "Country", "name": "Uzbekistan"}, "serviceType": "School management software",
+           "audience": {"@type": "Audience", "audienceType": "Private kindergartens" if seg == "kg" else "Private schools"}}
+    out = head(T, S["title"], S["desc"], u, alts, page_ld(T, u, S["title"], S["desc"], items, S["faq"], [svc]), f"{SITE}/assets/img/og-{L}.png")
+    out += header(T, alts, on_home=False, form_here=True)
+    stats = "".join(f'<div class="stat"><b>{e(n)}</b><span>{e(l)}</span></div>' for n, l in S["stats"])
+    pains = "".join(f'<li>{ic("x")}<div><b>{e(a)}</b> {e(b)}</div></li>' for a, b in S["pains"])
+    feats = "".join(f'<article class="tile rv"><div class="ico">{ic(k)}</div><h3>{e(a)}</h3><p>{e(b)}</p></article>' for k, a, b in S["feats"])
+    steps = "".join(f'<li class="rv"><span class="when">{e(w)}</span><h3>{e(t)}</h3><p>{e(d)}</p></li>' for w, t, d in T["launch"])
+    ph = "".join(shot(i, k, CAPS[L][i], eager=(n == 0)) for n, (i, k) in enumerate(SEG_SHOTS[seg]))
+    out += f"""<main id="main">
+{crumbs(L, items)}
+<section class="pg-hero"><div class="wrap pg-grid app">
+<div class="pg-txt">
+<p class="kicker">{e(S["kicker"])}</p>
+<h1>{e(S["h1"])}</h1>
+<p class="lead">{e(S["lead"])}</p>
+<div class="cta-row"><a class="btn btn-primary btn-lg" href="#{CONTACT_ID[L]}">{e(T["mobile_cta"])}</a><a class="link-more" href="#panels">{e(G["seg_panels_h"])} ›</a></div>
+</div>
+<div class="pg-duo">{ph}</div>
+</div>
+<div class="wrap"><div class="stats pg-stats">{stats}</div></div></section>
+<section class="gray" aria-labelledby="pains-h"><div class="wrap">
+<div class="head center"><h2 id="pains-h">{e(G["pains_h"])}</h2></div>
+<ul class="pg-pains">{pains}</ul></div></section>
+<section aria-labelledby="sf-h"><div class="wrap">
+<div class="head center"><h2 id="sf-h">{e(G["seg_feats_h"])}</h2></div>
+<div class="pg-feats">{feats}</div></div></section>
+<section class="gray" id="panels" aria-labelledby="sp-h"><div class="wrap">
+<div class="head center"><h2 id="sp-h">{e(G["seg_panels_h"])}</h2><p class="sub">{e(G["shot_note"])}</p></div>
+<div class="pcards{" n4" if len(SEG_PANELS[seg]) == 4 else ""}">{panel_cards(L, SEG_PANELS[seg])}</div></div></section>
+<section aria-labelledby="sl-h"><div class="wrap">
+<div class="head center"><h2 id="sl-h">{e(G["seg_launch_h"])}</h2></div>
+<ol class="steps">{steps}</ol></div></section>
+{faq_block(G, S["faq"])}
+{lead_section(T)}
+</main>
+"""
+    return out + footer(T, form_here=True)
+
+def all_pages():
+    """(url-per-language function, renderer) for every page except 404"""
+    pg = [(lambda L: SITE + PREFIX[L], home), (lambda L: SITE + PREFIX[L] + CASE_SLUG, case),
+          (lambda L: surl(L, "kg"), lambda T: segment_page(T, "kg")), (lambda L: surl(L, "school"), lambda T: segment_page(T, "school")),
+          (pidx, panels_index)]
+    pg += [((lambda r: (lambda L: purl(L, r)))(r), (lambda r: (lambda T: panel_page(T, r)))(r)) for r in PANEL_IDS]
+    return pg
+
+
 # ───────────────────────── SEO files ─────────────────────────
 def sitemap():
     xs = []
-    for case_ in (False, True):
-        for T in LANGS:
-            alts = "".join(f'<xhtml:link rel="alternate" hreflang="{X["lang"]}" href="{url(X, case_)}"/>' for X in LANGS)
-            alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{url(UZ, case_)}"/>'
-            xs.append(f'<url><loc>{url(T, case_)}</loc><lastmod>{TODAY}</lastmod>{alts}</url>')
+    for f, _ in all_pages():
+        for T in (RU, UZ, EN):
+            alts = "".join(f'<xhtml:link rel="alternate" hreflang="{X["lang"]}" href="{f(X["lang"])}"/>' for X in LANGS)
+            alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{f("uz")}"/>'
+            xs.append(f'<url><loc>{f(T["lang"])}</loc><lastmod>{TODAY}</lastmod>{alts}</url>')
     return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "\n".join(xs) + "\n</urlset>\n"
 
 def robots():
@@ -513,6 +693,9 @@ def llms():
     feats = "\n".join(f"- {a}: {b}" for _, a, b in E["feats"])
     roles = "\n".join(f"- {r[1]}: " + "; ".join(r[3]) for r in E["roles"])
     faq = "\n\n".join(f"### {q}\n{a}" for q, a in E["faq"])
+    PAGES_EXTRA = "\n".join(
+        [f"- [{PG[L]['segments'][g]['h1']}]({surl(L, g)}): {PG[L]['segments'][g]['desc']}" for L in ("ru", "uz", "en") for g in ("kg", "school")]
+        + [f"- [{PG[L]['panels'][r]['h1']}]({purl(L, r)}): {PG[L]['panels'][r]['desc']}" for L in ("ru", "uz", "en") for r in PANEL_IDS])
     return f"""# EduWay
 
 > {E["answer_a"]}
@@ -527,10 +710,13 @@ EduWay (EduWay Education Platform) is a white-label school management SaaS from 
 - [Steam Plaza case study (Russian)]({url(RU, True)}): {RU["c_desc"]}
 - [Steam Plaza case study (English)]({url(EN, True)}): {EN["c_desc"]}
 
+## Pages for kindergartens, private schools and each panel (Russian first)
+{PAGES_EXTRA}
+
 ## Key facts
 - Product type: school and kindergarten management platform (SaaS), white-label
 - Platforms: Web, Android, iOS (one codebase)
-- Roles: principal/owner, manager, accountant, teacher, parent — each with its own dashboard and permissions
+- Roles: head admin (principal/owner), manager, accountant, teacher, kindergarten caregiver, parent — each with its own panel and permissions
 - Multi-branch: several branches per organisation, each with a school and kindergarten section
 - Languages: Uzbek (Latin) and Russian (interface and PDF reports)
 - Security: AES-256-GCM encryption of files and personal fields, scrypt password hashing, brute-force lockout, rate limiting, audit log, HTTPS/HSTS, strict CSP, daily backups; hosting in Uzbekistan is possible
@@ -570,8 +756,8 @@ def og_images(out):
             return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", sz)
     logo = Image.open(os.path.join(out, "assets/img/eduway-logo-white.png")).convert("RGBA")
     logo = logo.resize((380, int(380 * logo.height / logo.width)), Image.LANCZOS)
-    ph = Image.open(os.path.join(out, "assets/img/app-parent-green.webp")).convert("RGB")
-    ph2 = Image.open(os.path.join(out, "assets/img/app-parent-violet.webp")).convert("RGB")
+    ph = Image.open(os.path.join(out, "assets/img/ew-parent.webp")).convert("RGB")
+    ph2 = Image.open(os.path.join(out, "assets/img/ew-teacher.webp")).convert("RGB")
     titles = {"uz": "Maktabingizning oʻz brendidagi\nraqamli platformasi", "ru": "Цифровая платформа\nпод брендом вашей школы", "en": "A school platform\nunder your own brand"}
     subs = {"uz": "Davomat · baho · uy vazifasi · moliya · iOS, Android, Web", "ru": "Посещаемость · оценки · ДЗ · финансы · iOS, Android, Web", "en": "Attendance · grades · homework · finance · iOS, Android, Web"}
     for L in ("uz", "ru", "en"):
@@ -593,12 +779,11 @@ def og_images(out):
         im.save(os.path.join(out, f"assets/img/og-{L}.png"), optimize=True)
 
 def main(out):
-    here = os.path.dirname(os.path.abspath(__file__))
-    for T in LANGS:
-        d = os.path.join(out, PREFIX[T["lang"]].strip("/"))
-        os.makedirs(os.path.join(d, "steam-plaza"), exist_ok=True)
-        open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(home(T))
-        open(os.path.join(d, "steam-plaza", "index.html"), "w", encoding="utf-8").write(case(T))
+    for f, render in all_pages():
+        for T in LANGS:
+            d = os.path.join(out, f(T["lang"])[len(SITE):].strip("/"))
+            os.makedirs(d, exist_ok=True)
+            open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(render(T))
     w = lambda n, s: open(os.path.join(out, n), "w", encoding="utf-8").write(s)
     w("404.html", notfound()); w("sitemap.xml", sitemap()); w("robots.txt", robots()); w("llms.txt", llms()); w("site.webmanifest", manifest())
     og_images(out)

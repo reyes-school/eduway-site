@@ -7,6 +7,20 @@ Hero: 6 rol (bosh admin, menejer, buxgalter, oʻqituvchi, tarbiyachi, ota-ona) 3
 
 Statik sayt (HTML + CSS + JS, freymvorksiz). 3 til: oʻzbekcha (asosiy, `/`), ruscha (`/ru/`), inglizcha (`/en/`).
 
+## Sahifalar (har biri uz / ru / en)
+- Bosh sahifa: `/`, `/ru/`, `/en/`
+- Bogʻcha: `/bogcha/`, `/ru/detskiy-sad/`, `/en/kindergarten/`
+- Xususiy maktab: `/maktab/`, `/ru/chastnaya-shkola/`, `/en/private-school/`
+- Panellar roʻyxati: `/panellar/`, `/ru/paneli/`, `/en/panels/`
+- 6 ta panel sahifasi: bosh admin, menejer, buxgalter, oʻqituvchi, tarbiyachi, ota-ona (masalan `/ru/paneli/vospitatel/`)
+- Steam Plaza keysi va 404
+
+Matnlar: `src/content_pages.py` (bogʻcha, maktab va panel sahifalari). SEO rus tilidan boshlanadi.
+
+## Skrinshotlar (EduWay logosida)
+- `python3 src/rebrand_shots.py` — Steam Plaza skrinshotlaridan `site/assets/img/ew-*.webp` yasaydi (EduWay logosi va koʻk rang). Asl fayllar faqat Steam Plaza keysida ishlatiladi.
+- `node src/render_mocks.js` — `src/mocks/*.html` dan tarbiyachi va menejer ekranlarini chizadi (PNG), keyin WebP'ga oʻtkaziladi.
+
 ## Tuzilma
 - `site/` — tayyor statik sayt
 - `api/lead.js` — lead formani Telegram'ga yuboruvchi funksiya

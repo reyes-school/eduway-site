@@ -176,6 +176,7 @@
     dList.innerHTML = "";
     r.list.forEach(function (x) { var li = d.createElement("li"); li.className = "shf-m"; var sp = d.createElement("span"); sp.textContent = x; li.appendChild(sp); dList.appendChild(li); });
     puse.setAttribute("href", "#shf-cv-" + r.id);
+    var dp = detail.querySelector(".shf-dpage"); if (dp) { if (r.url) { dp.href = r.url; dp.hidden = false; } else dp.hidden = true; }
     blobs.forEach(function (b) { b.setAttribute("r", 0); });
     var rc = coverRect();
     lastFocus = d.activeElement;
